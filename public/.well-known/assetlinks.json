@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.mymilestone_moments.twa",
+        "sha256_cert_fingerprints": ["48:16:60:7C:0A:D8:16:36:9B:E2:F9:3A:19:AB:81:B0:77:FC:99:72:7D:70:2A:76:ED:3F:44:24:AA:67:2D:65"]
+      }
+    }]
