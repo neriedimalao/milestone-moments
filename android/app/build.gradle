@@ -8,7 +8,7 @@ plugins {
 //              It can never change once the app is on Google Play.
 //  SITE_HOST:  your Netlify address, without https:// and without a slash.
 // ─────────────────────────────────────────────────────────────────────────────
-def PACKAGE_ID = 'app.netlify.mymilestone_moments'
+def PACKAGE_ID = 'app.netlify.mymilestone_moments.twa'
 def SITE_HOST  = 'mymilestone-moments.netlify.app'
 
 // Google Play needs every upload to have a higher version code than the last.
