@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "app.netlify.mymilestone_moments.twa",
-        "sha256_cert_fingerprints": ["48:16:60:7C:0A:D8:16:36:9B:E2:F9:3A:19:AB:81:B0:77:FC:99:72:7D:70:2A:76:ED:3F:44:24:AA:67:2D:65"]
+        "sha256_cert_fingerprints": ["FC:68:76:00:09:D5:B1:39:21:A5:63:A9:69:63:17:EE:FF:34:07:3C:BF:9E:5B:F6:72:53:A7:FE:A6:29:5D:01"]
       }
     }]
