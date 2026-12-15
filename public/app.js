@@ -16,6 +16,15 @@
   const EMOJIS = ['🎉', '🎓', '💍', '👶', '✈️', '🏠', '🎂', '💼', '🏖️', '🏃', '❤️', '🎄', '🚀', '🍾', '📚', '🍕'];
   const STICKERS = ['🌈', '🦄', '🍕', '🤪', '💥', '🐸', '🌮', '👽', '🎸', '🦖', '🍩', '🐙'];
 
+  // Running inside the Play Store (Android) app? The app opens the site with ?app=android.
+  // Only there can a countdown be pinned to the home screen as a widget.
+  const IN_ANDROID_APP = (() => {
+    try {
+      if (/[?&]app=android\b/.test(location.search) || document.referrer.startsWith('android-app://')) localStorage.setItem('mm.android', '1');
+      return localStorage.getItem('mm.android') === '1';
+    } catch { return false; }
+  })();
+
   /* ---------- Helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -194,6 +203,7 @@
           <div class="card-meta"><span class="tag ${ev.tone === 'serious' ? '' : esc(ev.tone)}">${TONE_LABEL[ev.tone] || 'Serious'}</span>${esc(fmtDate(ev.target))}</div>
         </div>
         <div class="card-tools">
+          ${IN_ANDROID_APP ? `<button class="icon-btn" type="button" data-act="pin" aria-label="Put ${esc(ev.title)} on your home screen" title="Home screen widget">📌</button>` : ''}
           <button class="icon-btn" type="button" data-act="edit" aria-label="Edit ${esc(ev.title)}">✏️</button>
           <button class="icon-btn" type="button" data-act="del" aria-label="Delete ${esc(ev.title)}">🗑️</button>
         </div>
@@ -370,7 +380,7 @@
       const ev = byId(editingId);
       if (ev.target !== data.target) { ev.celebrated = false; if (+new Date(ev.created) >= target || new Date(ev.target) <= Date.now()) ev.created = Date.now(); }
       Object.assign(ev, data);
-      toast('Saved ✓');
+      toast(IN_ANDROID_APP ? 'Saved ✓ If it has a widget, tap 📌 to update it' : 'Saved ✓');
     } else {
       events.push({ id: uid(), created: Date.now(), celebrated: false, ...data });
       toast({
@@ -383,12 +393,21 @@
     render();
   });
 
+  // Hands the countdown to the Android app, which adds (or updates) a home screen widget.
+  function pinWidget(ev) {
+    if (new Date(ev.target) <= Date.now()) { toast('That one has already happened 🎉'); return; }
+    const q = Object.entries({ id: ev.id, t: ev.title, e: ev.emoji || '🎉', d: +new Date(ev.target) })
+      .map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    location.href = `intent://widget?${q}#Intent;scheme=mmwidget;end`;
+  }
+
   grid.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-act]');
     if (!b) return;
     const ev = byId(b.closest('.card').dataset.id);
     if (!ev) return;
     if (b.dataset.act === 'edit') openEvent(ev);
+    if (b.dataset.act === 'pin') pinWidget(ev);
     if (b.dataset.act === 'del' && confirm(`Delete “${ev.title}”?`)) {
       events = events.filter((x) => x !== ev);
       saveEvents();

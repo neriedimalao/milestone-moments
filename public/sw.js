@@ -1,5 +1,5 @@
-/* Service worker: offline app shell, push notifications, notification clicks. */
-const CACHE = 'mm-v6';
+﻿/* Service worker: offline app shell, push notifications, notification clicks. */
+const CACHE = 'mm-v7';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'quotes.js', 'icon.svg', 'icon-192.png', 'manifest.webmanifest', 'privacy.html'];
 
 self.addEventListener('install', (e) => {
