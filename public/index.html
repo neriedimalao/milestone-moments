@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Milestone Moments</title>
+  <meta name="description" content="Countdowns for life's big moments and tiny victories, with a daily dose of inspiration or silliness.">
+  <meta name="theme-color" content="#5b5bd6">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-clean">
+  <header class="top">
+    <h1 class="brand"><span class="logo" aria-hidden="true">⏳</span> Milestone Moments</h1>
+    <nav class="actions">
+      <button id="btnQuote" class="btn ghost" type="button">💬 <span class="lbl">Today's quote</span></button>
+      <button id="btnSettings" class="btn ghost" type="button">🎨 <span class="lbl">Style</span></button>
+      <button id="btnAdd" class="btn primary" type="button">＋ <span class="lbl">New countdown</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="empty" class="empty" hidden>
+      <div class="empty-art" aria-hidden="true">🗓️</div>
+      <h2>Nothing to count down to… yet</h2>
+      <p>Graduation, a wedding, a big move — or the glorious last day at work. Add one and get a daily nudge.</p>
+      <div class="empty-actions">
+        <button class="btn primary" type="button" data-action="add">＋ Add your first countdown</button>
+        <button class="btn ghost" type="button" data-action="samples">Try some examples</button>
+      </div>
+    </section>
+    <section id="grid" class="grid" aria-live="off"></section>
+  </main>
+
+  <!-- Add / edit countdown -->
+  <dialog id="dlgEvent" class="sheet">
+    <form id="formEvent" method="dialog">
+      <h2 id="formTitle">New countdown</h2>
+
+      <label class="field">
+        <span>What are you counting down to?</span>
+        <input name="title" required maxlength="60" placeholder="e.g. Last day at work 🎉" autocomplete="off">
+      </label>
+
+      <div class="field">
+        <span>Pick an emoji</span>
+        <div class="emoji-row" id="emojiRow"></div>
+        <input type="hidden" name="emoji" value="🎉">
+      </div>
+
+      <fieldset class="field">
+        <legend>What's the vibe?</legend>
+        <div class="seg three">
+          <label><input type="radio" name="tone" value="serious" checked><span>✨ Serious<small>Inspire me</small></span></label>
+          <label><input type="radio" name="tone" value="mixed"><span>🌗 A bit of both<small>Heart + humour</small></span></label>
+          <label><input type="radio" name="tone" value="silly"><span>🤪 Silly<small>Make me laugh</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>How long?</legend>
+        <div class="seg">
+          <label><input type="radio" name="mode" value="date" checked><span>📅 Long term — a date</span></label>
+          <label><input type="radio" name="mode" value="quick"><span>⏱️ Short — a timer</span></label>
+        </div>
+      </fieldset>
+
+      <div class="mode-date">
+        <div class="row">
+          <label class="field"><span>Date</span><input type="date" name="date"></label>
+          <label class="field"><span>Time</span><input type="time" name="time" value="09:00"></label>
+        </div>
+      </div>
+
+      <div class="mode-quick" hidden>
+        <div class="chips" id="quickChips">
+          <button type="button" data-min="5">5 min</button>
+          <button type="button" data-min="25">25 min</button>
+          <button type="button" data-min="60">1 hour</button>
+          <button type="button" data-min="480">8 hours</button>
+          <button type="button" data-min="1440">1 day</button>
+          <button type="button" data-min="10080">1 week</button>
+        </div>
+        <div class="row three">
+          <label class="field"><span>Days</span><input type="number" name="qd" min="0" max="365" value="0" inputmode="numeric"></label>
+          <label class="field"><span>Hours</span><input type="number" name="qh" min="0" max="23" value="0" inputmode="numeric"></label>
+          <label class="field"><span>Minutes</span><input type="number" name="qm" min="0" max="59" value="25" inputmode="numeric"></label>
+        </div>
+      </div>
+
+      <p class="form-error" id="formError" role="alert"></p>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary" id="btnSave">Start countdown</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Style & reminders -->
+  <dialog id="dlgSettings" class="sheet wide">
+    <h2>Make it yours</h2>
+    <p class="muted">Pick a look. Your countdowns switch instantly.</p>
+    <div class="theme-grid" id="themeGrid"></div>
+
+    <h3>Quotes</h3>
+    <label class="switch">
+      <input type="checkbox" id="setMovies" checked>
+      <span class="track"><span class="thumb"></span></span>
+      <span>🎬 Include movie quotes</span>
+    </label>
+
+    <h3>Daily reminder</h3>
+    <label class="switch">
+      <input type="checkbox" id="setNotify">
+      <span class="track"><span class="thumb"></span></span>
+      <span>Pop up a daily quote notification</span>
+    </label>
+    <label class="field inline"><span>at</span><input type="time" id="setNotifyTime" value="09:00"></label>
+    <label class="switch">
+      <input type="checkbox" id="setSound" checked>
+      <span class="track"><span class="thumb"></span></span>
+      <span>Play a chime when a countdown finishes</span>
+    </label>
+    <p class="muted small" id="notifyHint">Your daily quote also pops up the first time you open the app each day. For reminders while the app is closed, install it (Share → Add to Home Screen on iPhone, or the install icon in Chrome/Edge).</p>
+
+    <div class="sheet-actions">
+      <a class="small muted privacy-link" href="privacy.html">Privacy policy</a>
+      <button type="button" class="btn primary" data-close>Done</button>
+    </div>
+  </dialog>
+
+  <!-- Daily quote popup -->
+  <dialog id="dlgDaily" class="sheet daily">
+    <div class="daily-head">
+      <div class="daily-date" id="dailyDate"></div>
+      <h2>Your daily dose</h2>
+    </div>
+    <div id="dailyList" class="daily-list"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" id="btnShuffle">🔀 Another one</button>
+      <button type="button" class="btn primary" data-close>Let's go!</button>
+    </div>
+  </dialog>
+
+  <!-- Finished! -->
+  <dialog id="dlgDone" class="sheet done">
+    <div class="done-emoji" id="doneEmoji">🎉</div>
+    <h2 id="doneTitle">It's here!</h2>
+    <p id="doneQuote" class="quote big-quote"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn primary" data-close>Woohoo!</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="quotes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
