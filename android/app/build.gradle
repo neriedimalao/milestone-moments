@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  CHANGE THESE TWO LINES before your first build (see android/README.md)
+//  PACKAGE_ID: the exact Package ID you chose in PWABuilder / Play Console.
+//              It can never change once the app is on Google Play.
+//  SITE_HOST:  your Netlify address, without https:// and without a slash.
+// ─────────────────────────────────────────────────────────────────────────────
+def PACKAGE_ID = 'app.netlify.your_site.twa'
+def SITE_HOST  = 'mymilestone-moments.netlify.app'
+
+// Google Play needs every upload to have a higher version code than the last.
+// GitHub passes its run number in; 100 is added so it beats a PWABuilder build.
+def VERSION_CODE = 100 + (System.getenv('BUILD_NUMBER') ?: '0').toInteger()
+
+android {
+    namespace 'app.milestonemoments'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId PACKAGE_ID
+        minSdk 21
+        targetSdk 36
+        versionCode VERSION_CODE
+        versionName "1.1.${VERSION_CODE}"
+
+        manifestPlaceholders = [hostName: SITE_HOST]
+        resValue 'string', 'launchUrl', "https://${SITE_HOST}/?app=android"
+        resValue 'string', 'assetStatements',
+                '[{ \\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"],' +
+                ' \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"https://' + SITE_HOST + '\\"}}]'
+    }
+
+    signingConfigs {
+        release {
+            // Filled in by the GitHub build from your repository secrets.
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    buildFeatures {
+        resValues true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    // Google's Trusted Web Activity helper: opens the website full-screen.
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

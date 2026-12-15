@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same palette as the app's "Simple & clean" style. -->
+    <color name="brand">#5B5BD6</color>
+    <color name="ink">#1D2033</color>
+    <color name="muted">#6B6F85</color>
+    <color name="card">#FFFFFF</color>
+    <color name="line">#E3E5EF</color>
+</resources>

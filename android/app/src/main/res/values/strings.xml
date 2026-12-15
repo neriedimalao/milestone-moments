@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Milestone Moments</string>
+    <string name="widget_name">Countdown</string>
+    <string name="widget_description">A countdown you pinned with 📌 in the app</string>
+
+    <plurals name="widget_days">
+        <item quantity="one">day to go</item>
+        <item quantity="other">days to go</item>
+    </plurals>
+    <string name="widget_to_go">to go!</string>
+    <string name="widget_hours">hours to go</string>
+    <string name="widget_done">It\'s here!</string>
+    <string name="widget_empty">Open the app and tap 📌 on a countdown</string>
+
+    <string name="widget_preview_title">🎓  Graduation day</string>
+    <string name="widget_preview_number">42</string>
+    <string name="widget_preview_label">days to go</string>
+
+    <string name="pin_updated">Widget updated ✓</string>
+    <string name="pin_manual">Long-press your home screen, tap Widgets, then drag Milestone Moments onto it.</string>
+    <string name="pin_failed">Couldn\'t make that widget. Please try again.</string>
+</resources>
