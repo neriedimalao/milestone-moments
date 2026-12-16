@@ -71,6 +71,7 @@ export function cleanEvents(list) {
       tone: ['silly', 'mixed'].includes(e.tone) ? e.tone : 'serious',
       target: new Date(e.target).toISOString(),
       celebrated: !!e.celebrated,
+      widget: !!e.widget, // on an Android home screen widget, which sends its own "it's here!"
     }));
 }
 export const keyFor = (endpoint) => createHash('sha256').update(endpoint).digest('hex');

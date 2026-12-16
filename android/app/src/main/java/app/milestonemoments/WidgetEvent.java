@@ -91,6 +91,26 @@ final class WidgetEvent {
         prefs(c).edit().putString("last", ev.toJson()).apply();
     }
 
+    /**
+     * True the first time this countdown (at this exact date) is seen finished, so the
+     * "it's here!" notification pops up once, even if several widgets show it.
+     */
+    static synchronized boolean firstTimeDone(Context c, WidgetEvent ev) {
+        String key = "done:" + ev.id + "@" + ev.when;
+        SharedPreferences p = prefs(c);
+        if (p.getBoolean(key, false)) return false;
+        p.edit().putBoolean(key, true).apply();
+        return true;
+    }
+
+    /** Remembers that we already asked for a permission, so we only ever ask once. */
+    static boolean askedBefore(Context c, String what) {
+        SharedPreferences p = prefs(c);
+        if (p.getBoolean("asked:" + what, false)) return true;
+        p.edit().putBoolean("asked:" + what, true).apply();
+        return false;
+    }
+
     // ---- the wide widget's quote of the day ----
 
     /** Saved quote for a widget: {key, text, author}, or null. key says which day/vibe it was for. */

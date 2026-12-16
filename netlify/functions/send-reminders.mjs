@@ -23,7 +23,8 @@ export default async () => {
     for (const ev of rec.events || []) {
       const t = Date.parse(ev.target);
       if (t > now || ev.celebrated || rec.sentDone.includes(ev.id)) continue;
-      if (now - t < 2 * DAY) {
+      // A countdown on a home screen widget already popped up its own alert at zero.
+      if (now - t < 2 * DAY && !ev.widget) {
         const r = await sendPush(rec, donePayload(ev, local.date, rec.movies !== false));
         if (r === 'gone') { gone = true; break; }
         if (r === true) sent++;

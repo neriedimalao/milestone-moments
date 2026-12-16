@@ -25,7 +25,19 @@
     <string name="widget_preview_number">42</string>
     <string name="widget_preview_label">days to go</string>
 
+    <string name="channel_done">Countdown finished</string>
+    <string name="channel_done_description">A pop-up the moment a countdown on your home screen reaches zero</string>
+    <string name="done_title">%1$s %2$s — it\'s here!</string>
+    <string-array name="done_lines">
+        <item>The wait is over. Tap to celebrate! 🎉</item>
+        <item>You made it! Enjoy every second ✨</item>
+        <item>Countdown complete. Cue the confetti 🥳</item>
+        <item>Today\'s the day! Go make it a good one 💛</item>
+    </string-array>
+    <string name="exact_alarm_ask">Turn on “Allow setting alarms and reminders” so your widget celebrates right on time ⏰</string>
+
     <string name="pin_updated">Widget updated ✓</string>
+    <string name="pin_reused">Your finished widget now shows %1$s ✓</string>
     <string name="pin_manual">Long-press your home screen, tap Widgets, then drag Milestone Moments onto it.</string>
     <string name="pin_failed">Couldn\'t make that widget. Please try again.</string>
 </resources>

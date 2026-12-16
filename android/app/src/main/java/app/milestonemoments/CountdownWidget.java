@@ -1,12 +1,17 @@
 package app.milestonemoments;
 
+import android.Manifest;
 import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
@@ -52,8 +57,10 @@ public class CountdownWidget extends AppWidgetProvider {
             refreshAndFetch(c);
             return;
         }
-        if (ACTION_TICK.equals(action)) {
-            refreshAndFetch(c);
+        if (ACTION_TICK.equals(action)
+                || Intent.ACTION_BOOT_COMPLETED.equals(action)
+                || "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(action)) {
+            refreshAndFetch(c); // also re-arms the alarm after a restart or a permission change
             return;
         }
         super.onReceive(c, intent);
@@ -107,16 +114,30 @@ public class CountdownWidget extends AppWidgetProvider {
             next = Math.min(next, draw(c, mgr, id, wide.contains(id)));
         }
         if (!wide.isEmpty()) next = Math.min(next, nextMidnight() + 60_000); // a new quote each day
+        schedule(c, next);
+    }
 
+    /**
+     * Wakes the widget at {@code at}. Uses an exact alarm so it flips to 🎉 (and notifies) right on
+     * time. On Android 12+ that needs "Alarms & reminders" access; without it Android may run the
+     * alarm up to about 10 minutes late, which is the best it allows.
+     */
+    private static void schedule(Context c, long at) {
         PendingIntent tick = tickIntent(c);
         AlarmManager am = alarms(c);
-        if (next == Long.MAX_VALUE) {
+        if (at == Long.MAX_VALUE) {
             am.cancel(tick);
+        } else if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+            am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000, tick);
         } else if (Build.VERSION.SDK_INT >= 23) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC, next, tick);
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, tick);
         } else {
-            am.set(AlarmManager.RTC, next, tick);
+            am.setExact(AlarmManager.RTC_WAKEUP, at, tick);
         }
+    }
+
+    static boolean canUseExactAlarms(Context c) {
+        return Build.VERSION.SDK_INT < 31 || alarms(c).canScheduleExactAlarms();
     }
 
     /** Draws one widget. Returns when it next needs redrawing, or Long.MAX_VALUE. */
@@ -156,6 +177,7 @@ public class CountdownWidget extends AppWidgetProvider {
         if (left <= 0) {
             showBig(v, "🎉"); // party popper
             label = c.getString(R.string.widget_done);
+            if (-left < DAY && WidgetEvent.firstTimeDone(c, ev)) notifyDone(c, ev);
         } else if (left >= DAY) {
             long days = left / DAY;
             showBig(v, String.valueOf(days));
@@ -227,6 +249,44 @@ public class CountdownWidget extends AppWidgetProvider {
         v.setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime(), null, false);
         v.setViewVisibility(R.id.widget_big, View.VISIBLE);
         v.setTextViewText(R.id.widget_big, text);
+    }
+
+    // ---------------------------------------------------------------- "it's here!" notification
+
+    private static final String CHANNEL_DONE = "countdown_done";
+
+    /** Pops up a notification the moment a pinned countdown reaches zero. */
+    private static void notifyDone(Context c, WidgetEvent ev) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) return;
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            Notification.Builder b;
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel(CHANNEL_DONE,
+                        c.getString(R.string.channel_done), NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription(c.getString(R.string.channel_done_description));
+                nm.createNotificationChannel(ch);
+                b = new Notification.Builder(c, CHANNEL_DONE);
+            } else {
+                b = new Notification.Builder(c)
+                        .setPriority(Notification.PRIORITY_HIGH)
+                        .setDefaults(Notification.DEFAULT_ALL);
+            }
+            String[] lines = c.getResources().getStringArray(R.array.done_lines);
+            String body = lines[Math.abs(ev.id.hashCode() % lines.length)];
+            b.setSmallIcon(R.drawable.ic_notification)
+                    .setColor(0xFF5B5BD6)
+                    .setContentTitle(c.getString(R.string.done_title, ev.emoji, ev.title))
+                    .setContentText(body)
+                    .setStyle(new Notification.BigTextStyle().bigText(body))
+                    .setCategory(Notification.CATEGORY_REMINDER)
+                    .setAutoCancel(true)
+                    .setContentIntent(openAppIntent(c));
+            nm.notify("done-" + ev.id, 1, b.build());
+        } catch (Exception ignored) {
+            // a missing notification must never break the widget
+        }
     }
 
     // ---------------------------------------------------------------- quotes
