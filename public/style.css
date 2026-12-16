@@ -314,3 +314,13 @@ body.theme-classic .seg input:checked + span { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ============ Widget size picker (Android app) ============ */
+.pin-grid { margin: 12px 0 6px; grid-template-columns: 1fr 1.6fr; }
+.pin-pv { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 10px; box-shadow: var(--shadow); }
+.pin-pv b { display: block; font-size: 1.3rem; line-height: 1; color: var(--accent); }
+body.theme-cute .pin-pv b { color: #94650a; }
+.pin-pv i { display: block; font-style: normal; font-size: .65rem; color: var(--muted); font-weight: 600; }
+.pin-pv.small { width: 54px; height: 54px; flex-direction: column; gap: 2px; justify-content: center; text-align: center; }
+.pin-pv.wide { height: 54px; }
+.pin-pv q { font-size: .7rem; font-style: italic; font-weight: 500; color: var(--muted); max-width: 90px; line-height: 1.3; }

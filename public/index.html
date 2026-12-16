@@ -156,6 +156,28 @@
     </div>
   </dialog>
 
+  <!-- Home screen widget size (Android app only) -->
+  <dialog id="dlgPin" class="sheet">
+    <h2>📌 Put it on your home screen</h2>
+    <p class="muted small" id="pinFor"></p>
+    <div class="theme-grid pin-grid">
+      <button type="button" class="theme-opt" data-pin="small">
+        <span class="pv"><span class="pin-pv small"><b>23</b><i>days</i></span></span>
+        <span class="nm">Small</span>
+        <span class="ds">Just the countdown</span>
+      </button>
+      <button type="button" class="theme-opt" data-pin="wide">
+        <span class="pv"><span class="pin-pv wide"><span><b>23</b><i>days</i></span><q>A quote a day…</q></span></span>
+        <span class="nm">Wide</span>
+        <span class="ds">Countdown + today's quote</span>
+      </button>
+    </div>
+    <p class="muted small">It uses your current style from 🎨.</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 

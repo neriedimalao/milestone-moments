@@ -394,12 +394,28 @@
   });
 
   // Hands the countdown to the Android app, which adds (or updates) a home screen widget.
+  // 📌 first asks which size: small (countdown) or wide (countdown + daily quote).
+  const dlgPin = $('#dlgPin');
+  let pinning = null;
   function pinWidget(ev) {
     if (new Date(ev.target) <= Date.now()) { toast('That one has already happened 🎉'); return; }
-    const q = Object.entries({ id: ev.id, t: ev.title, e: ev.emoji || '🎉', d: +new Date(ev.target) })
-      .map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-    location.href = `intent://widget?${q}#Intent;scheme=mmwidget;end`;
+    pinning = ev;
+    $('#pinFor').textContent = `${ev.emoji || '🎉'} ${ev.title}`;
+    dlgPin.showModal();
   }
+  dlgPin.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pin]');
+    if (!b || !pinning) return;
+    const ev = pinning;
+    dlgPin.close();
+    // th = style from 🎨; c = start time for the progress bar; w = wide; to + mv = which quotes.
+    const q = Object.entries({
+      id: ev.id, t: ev.title, e: ev.emoji || '🎉', d: +new Date(ev.target), c: +new Date(ev.created) || Date.now(),
+      th: settings.theme, w: b.dataset.pin === 'wide' ? 1 : 0, to: ev.tone || 'serious', mv: settings.movies ? 1 : 0,
+    }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    try { localStorage.setItem('mm.widgets', '1'); } catch {}
+    location.href = `intent://widget?${q}#Intent;scheme=mmwidget;end`;
+  });
 
   grid.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-act]');
@@ -441,10 +457,15 @@
   $('#themeGrid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-theme]');
     if (!b) return;
+    const changed = settings.theme !== b.dataset.theme;
     settings.theme = b.dataset.theme;
     saveSettings();
     $$('.theme-opt').forEach((x) => x.setAttribute('aria-pressed', x === b));
     render();
+    // Restyle home screen widgets to match (only once some have been pinned).
+    if (changed && IN_ANDROID_APP && localStorage.getItem('mm.widgets') === '1') {
+      location.href = `intent://widget?restyle=1&th=${encodeURIComponent(settings.theme)}#Intent;scheme=mmwidget;end`;
+    }
   });
   function openSettings() {
     buildThemes();
