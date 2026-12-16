@@ -8,7 +8,9 @@ countdown widget**, which a website alone can't do.
 Android asks "Add widget?". The widget shows the days left. In the final 24 hours
 it becomes a live ticking clock, and at zero it shows 🎉. Tapping the widget opens
 the app. If they edit a countdown, tapping 📌 again updates its widget.
-Widgets can also be added the usual way (long-press the home screen → Widgets);
+After tapping 📌 they choose **Small** (just the countdown) or **Wide** (countdown plus a
+quote of the day, fetched from the site's `/api/quote`). Both sizes use the style picked in 🎨,
+and change when the style changes. Widgets can also be added the usual way (long-press the home screen → Widgets);
 they show the countdown most recently pinned.
 
 You don't need Android Studio. GitHub builds the app for you.

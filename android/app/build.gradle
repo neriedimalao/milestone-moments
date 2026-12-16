@@ -70,6 +70,10 @@ android {
     }
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
 dependencies {
     // Google's Trusted Web Activity helper: opens the website full-screen.
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'

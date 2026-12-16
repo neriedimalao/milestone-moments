@@ -2,7 +2,13 @@
 <resources>
     <string name="app_name">Milestone Moments</string>
     <string name="widget_name">Countdown</string>
-    <string name="widget_description">A countdown you pinned with 📌 in the app</string>
+    <string name="quote_widget_name">Countdown + quote</string>
+    <string name="quote_widget_description">Your countdown with a fresh quote every day</string>
+    <string name="widget_quote_loading">Today\'s quote is on its way…</string>
+    <string name="widget_quote_empty">Tap 📌 on a countdown in the app, then choose Wide.</string>
+    <string name="widget_preview_quote">“Every day is a chance to take one more step toward it.”</string>
+    <string name="widget_preview_author">— Milestone Moments</string>
+    <string name="widget_description">A countdown you pinned with 📌, in your chosen style</string>
 
     <plurals name="widget_days">
         <item quantity="one">day to go</item>
@@ -13,7 +19,9 @@
     <string name="widget_done">It\'s here!</string>
     <string name="widget_empty">Open the app and tap 📌 on a countdown</string>
 
-    <string name="widget_preview_title">🎓  Graduation day</string>
+    <string name="widget_preview_title">Graduation day</string>
+    <string name="widget_preview_emoji">🎓</string>
+    <string name="widget_mochi">Mochi</string>
     <string name="widget_preview_number">42</string>
     <string name="widget_preview_label">days to go</string>
 
