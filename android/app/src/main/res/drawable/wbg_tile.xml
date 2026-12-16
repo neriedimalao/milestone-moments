@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Flip-board tile for the Classic style: dark, slightly lighter at the top, with a hinge line across the middle. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-  <item><shape><corners android:radius="8dp"/><solid android:color="#08090F"/></shape></item>
-  <item android:bottom="50%"><shape><corners android:topLeftRadius="8dp" android:topRightRadius="8dp"/><solid android:color="#0E0F17"/></shape></item>
-  <item android:gravity="center_vertical" android:height="1dp"><shape><solid android:color="#000000"/></shape></item>
+    <item>
+        <shape>
+            <corners android:radius="8dp" />
+            <gradient
+                android:angle="270"
+                android:centerColor="#0B0C13"
+                android:endColor="#08090F"
+                android:startColor="#12131D" />
+        </shape>
+    </item>
+    <item
+        android:gravity="center_vertical|fill_horizontal"
+        android:height="1dp">
+        <shape>
+            <solid android:color="#000000" />
+        </shape>
+    </item>
 </layer-list>
