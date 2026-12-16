@@ -96,19 +96,25 @@ function humanLeft(ms) {
   return 'a few seconds';
 }
 const fill = (text, ev) => text.replaceAll('{title}', ev.title).replaceAll('{left}', humanLeft(Date.parse(ev.target) - Date.now()));
-function pickQuote(ev, dateKey, movies = true) {
-  const ms = Date.parse(ev.target) - Date.now();
+/** Picks a quote template. phase: 'done' (it's here), 'soon' (under a day) or anything else. */
+export function quoteTemplate(seed, tone, phase, movies = true) {
   let pool = [];
-  const tones = ev.tone === 'mixed' ? ['serious', 'silly'] : [ev.tone === 'silly' ? 'silly' : 'serious'];
+  const tones = tone === 'mixed' ? ['serious', 'silly'] : [tone === 'silly' ? 'silly' : 'serious'];
   for (const src of movies && MOVIE_QUOTES ? [QUOTES, MOVIE_QUOTES] : [QUOTES]) {
-    for (const tone of tones) {
-      if (ms <= 0) pool = pool.concat(src.done[tone]);
-      else if (ms < DAY) pool = pool.concat(src.soon[tone], src[tone]);
-      else pool = pool.concat(src[tone]);
+    for (const t of tones) {
+      if (phase === 'done') pool = pool.concat(src.done[t]);
+      else if (phase === 'soon') pool = pool.concat(src.soon[t], src[t]);
+      else pool = pool.concat(src[t]);
     }
   }
-  const [t, a] = pool[hash(ev.id + dateKey) % pool.length];
-  return fill(t, ev) + (a ? ` — ${a}` : '');
+  const [text, author] = pool[hash(seed) % pool.length];
+  return { text, author: author || '' };
+}
+function pickQuote(ev, dateKey, movies = true) {
+  const ms = Date.parse(ev.target) - Date.now();
+  const phase = ms <= 0 ? 'done' : ms < DAY ? 'soon' : 'regular';
+  const q = quoteTemplate(ev.id + dateKey, ev.tone, phase, movies);
+  return fill(q.text, ev) + (q.author ? ` — ${q.author}` : '');
 }
 
 export function dailyPayload(record, dateKey) {
