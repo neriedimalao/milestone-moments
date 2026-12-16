@@ -394,6 +394,11 @@
   });
 
   // Hands the countdown to the Android app, which adds (or updates) a home screen widget.
+  // Countdowns that have been put on a home screen widget (Android app).
+  function pinnedIds() {
+    try { const v = JSON.parse(localStorage.getItem('mm.pinned')); return Array.isArray(v) ? v : []; } catch { return []; }
+  }
+
   // 📌 first asks which size: small (countdown) or wide (countdown + daily quote).
   const dlgPin = $('#dlgPin');
   let pinning = null;
@@ -413,7 +418,13 @@
       id: ev.id, t: ev.title, e: ev.emoji || '🎉', d: +new Date(ev.target), c: +new Date(ev.created) || Date.now(),
       th: settings.theme, w: b.dataset.pin === 'wide' ? 1 : 0, to: ev.tone || 'serious', mv: settings.movies ? 1 : 0,
     }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-    try { localStorage.setItem('mm.widgets', '1'); } catch {}
+    try {
+      localStorage.setItem('mm.widgets', '1');
+      const ids = pinnedIds().filter((x) => events.some((e) => e.id === x));
+      if (!ids.includes(ev.id)) ids.push(ev.id);
+      localStorage.setItem('mm.pinned', JSON.stringify(ids));
+    } catch {}
+    syncPush();
     location.href = `intent://widget?${q}#Intent;scheme=mmwidget;end`;
   });
 
@@ -568,7 +579,9 @@
       notifyTime: settings.notifyTime,
       movies: settings.movies,
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      events: events.map(({ id, title, emoji, tone, target, celebrated }) => ({ id, title, emoji, tone, target, celebrated })),
+      // widget: on a home screen widget, which pops up its own "it's here!" right on time,
+      // so the server skips its (later) alert for it and nobody gets two.
+      events: events.map(({ id, title, emoji, tone, target, celebrated }) => ({ id, title, emoji, tone, target, celebrated, widget: pinnedIds().includes(id) })),
     }, extra);
   }
   async function subscribePush() {
