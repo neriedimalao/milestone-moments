@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "app.netlify.mymilestone_moments.twa",
-        "sha256_cert_fingerprints": ["FC:68:76:00:09:D5:B1:39:21:A5:63:A9:69:63:17:EE:FF:34:07:3C:BF:9E:5B:F6:72:53:A7:FE:A6:29:5D:01"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.netlify.mymilestone_moments.twa",
+    "sha256_cert_fingerprints": [
+      "FC:68:76:00:09:D5:B1:39:21:A5:63:A9:69:63:17:EE:FF:34:07:3C:BF:9E:5B:F6:72:53:A7:FE:A6:29:5D:01",
+      "8C:AA:99:AF:63:EC:FB:8F:28:C2:33:C0:D2:56:C4:2F:D8:65:5B:B5:09:E9:9F:37:BE:CE:18:61:7D:EE:EB:46"
+    ]
+  }
+}]
